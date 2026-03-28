@@ -64,6 +64,14 @@ export function TerminalArea({
     }
   }, [splitOpen, activeSessionId]);
 
+  useEffect(() => {
+    const sessionIds = new Set(sessions.map((s) => s.id));
+    setMountedSplits((prev) => {
+      const next = new Set([...prev].filter((id) => sessionIds.has(id)));
+      return next.size === prev.size ? prev : next;
+    });
+  }, [sessions]);
+
   const mainHeight = splitOpen ? `${splitRatio * 100}%` : "100%";
   const splitHeight = splitOpen ? `${(1 - splitRatio) * 100}%` : "0%";
 

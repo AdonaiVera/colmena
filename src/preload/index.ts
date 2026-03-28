@@ -10,6 +10,7 @@ import type {
   Group,
   ClaudeSettingsData,
   HooksScope,
+  Note,
 } from "../shared/types";
 
 const api = {
@@ -103,6 +104,11 @@ const api = {
       ipcRenderer.invoke("claude-settings:load", scope, projectDir),
     save: (data: ClaudeSettingsData, scope: HooksScope, projectDir?: string) =>
       ipcRenderer.send("claude-settings:save", data, scope, projectDir),
+  },
+  notes: {
+    load: (): Promise<Record<string, Note[]>> => ipcRenderer.invoke("notes:load"),
+    save: (sessionId: string, notes: Note[]) => ipcRenderer.send("notes:save", sessionId, notes),
+    delete: (sessionId: string) => ipcRenderer.send("notes:delete", sessionId),
   },
   session: {
     onSyncName: (callback: (colmenaId: string, claudeSessionId: string, name: string) => void) => {
