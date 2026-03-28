@@ -26,6 +26,9 @@ interface SidebarProps {
   groups: Group[];
   onManageGroups: () => void;
   onManageHooks: () => void;
+  width: number;
+  onResizeStart: (e: React.MouseEvent) => void;
+  onCollapse: () => void;
 }
 
 const footerBtn: React.CSSProperties = {
@@ -56,6 +59,9 @@ export function Sidebar({
   groups,
   onManageGroups,
   onManageHooks,
+  width,
+  onResizeStart,
+  onCollapse,
 }: SidebarProps) {
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
   const [draggedId, setDraggedId] = useState<string | null>(null);
@@ -90,138 +96,178 @@ export function Sidebar({
   );
 
   return (
-    <div
-      style={{
-        width: 220,
-        height: "100%",
-        backgroundColor: "var(--surface)",
-        borderRight: "1px solid var(--border)",
-        display: "flex",
-        flexDirection: "column",
-      }}
-    >
-      <div className="titlebar-drag" style={{ height: 52 }} />
-
+    <div style={{ display: "flex", height: "100%", flexShrink: 0 }}>
       <div
         style={{
-          padding: "0 16px 12px",
+          width,
+          height: "100%",
+          backgroundColor: "var(--surface)",
           display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          borderBottom: "1px solid var(--border)",
+          flexDirection: "column",
+          overflow: "hidden",
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          <ColmenaLogo size={22} />
-          <span style={{ fontWeight: 600, fontSize: 14, color: "var(--accent)" }}>Colmena</span>
-        </div>
-        <button
-          className="titlebar-no-drag"
-          onClick={onNewSession}
+        <div
+          className="titlebar-drag"
           style={{
-            background: "none",
-            border: "1px solid var(--border)",
-            borderRadius: "var(--radius)",
-            color: "var(--text)",
-            cursor: "pointer",
-            padding: "4px 8px",
-            fontSize: 12,
-            transition: "var(--transition)",
+            height: 52,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "flex-end",
+            paddingRight: 8,
           }}
-          onMouseEnter={(e) => (e.currentTarget.style.borderColor = "var(--accent)")}
-          onMouseLeave={(e) => (e.currentTarget.style.borderColor = "var(--border)")}
         >
-          + New
-        </button>
-      </div>
-
-      <div style={{ flex: 1, overflowY: "auto", padding: "8px" }}>
-        {groups.map((group) => (
-          <GroupSection
-            key={group.id}
-            id={group.id}
-            label={group.label}
-            sessions={sessions.filter((s) => (s.group ?? "focus") === group.id)}
-            collapsed={!!collapsed[group.id]}
-            activeSessionId={activeSessionId}
-            onToggle={() => toggleGroup(group.id)}
-            onSelectSession={onSelectSession}
-            onCloseSession={onCloseSession}
-            onRenameSession={onRenameSession}
-            draggedId={draggedId}
-            dropTarget={dropTarget}
-            onDragStart={handleDragStart}
-            onDragOver={handleDragOver}
-            onDrop={handleDrop}
-            onDragEnd={handleDragEnd}
-          />
-        ))}
-        {ungroupedSessions.length > 0 && (
-          <GroupSection
-            key="__ungrouped"
-            id="__ungrouped"
-            label="Ungrouped"
-            sessions={ungroupedSessions}
-            collapsed={!!collapsed["__ungrouped"]}
-            activeSessionId={activeSessionId}
-            onToggle={() => toggleGroup("__ungrouped")}
-            onSelectSession={onSelectSession}
-            onCloseSession={onCloseSession}
-            onRenameSession={onRenameSession}
-            draggedId={draggedId}
-            dropTarget={dropTarget}
-            onDragStart={handleDragStart}
-            onDragOver={handleDragOver}
-            onDrop={handleDrop}
-            onDragEnd={handleDragEnd}
-          />
-        )}
-      </div>
-
-      <div style={{ padding: "8px 12px", borderTop: "1px solid var(--border)" }}>
-        <button
-          className="titlebar-no-drag"
-          onClick={onToggleCheatSheet}
-          style={footerBtn}
-          onMouseEnter={(e) => (e.currentTarget.style.color = "var(--text)")}
-          onMouseLeave={(e) => (e.currentTarget.style.color = "var(--text-muted)")}
-        >
-          <span style={{ fontSize: 14 }}>?</span>
-          <span>Shortcuts</span>
-          <span
+          <button
+            className="titlebar-no-drag"
+            onClick={onCollapse}
+            title="Collapse sidebar"
             style={{
-              marginLeft: "auto",
-              fontSize: 10,
-              opacity: 0.6,
-              fontFamily: "var(--font-mono)",
+              background: "none",
+              border: "none",
+              color: "var(--text-muted)",
+              cursor: "pointer",
+              fontSize: 16,
+              padding: "4px 6px",
+              lineHeight: 1,
             }}
           >
-            {MOD_KEY}+?
-          </span>
-        </button>
-        <button
-          className="titlebar-no-drag"
-          onClick={onManageHooks}
-          style={footerBtn}
-          onMouseEnter={(e) => (e.currentTarget.style.color = "var(--text)")}
-          onMouseLeave={(e) => (e.currentTarget.style.color = "var(--text-muted)")}
-        >
-          <Shield size={14} />
-          <span>Hooks & Rules</span>
-        </button>
-        <button
-          className="titlebar-no-drag"
-          onClick={onManageGroups}
-          style={footerBtn}
-          onMouseEnter={(e) => (e.currentTarget.style.color = "var(--text)")}
-          onMouseLeave={(e) => (e.currentTarget.style.color = "var(--text-muted)")}
-        >
-          <Settings size={14} />
-          <span>Settings</span>
-        </button>
-      </div>
+            ‹
+          </button>
+        </div>
 
-      <CheatSheet open={showCheatSheet} onClose={onToggleCheatSheet} />
+        <div
+          style={{
+            padding: "0 16px 12px",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            borderBottom: "1px solid var(--border)",
+          }}
+        >
+          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <ColmenaLogo size={22} />
+            <span style={{ fontWeight: 600, fontSize: 14, color: "var(--accent)" }}>Colmena</span>
+          </div>
+          <button
+            className="titlebar-no-drag"
+            onClick={onNewSession}
+            style={{
+              background: "none",
+              border: "1px solid var(--border)",
+              borderRadius: "var(--radius)",
+              color: "var(--text)",
+              cursor: "pointer",
+              padding: "4px 8px",
+              fontSize: 12,
+              transition: "var(--transition)",
+            }}
+            onMouseEnter={(e) => (e.currentTarget.style.borderColor = "var(--accent)")}
+            onMouseLeave={(e) => (e.currentTarget.style.borderColor = "var(--border)")}
+          >
+            + New
+          </button>
+        </div>
+
+        <div style={{ flex: 1, overflowY: "auto", padding: "8px" }}>
+          {groups.map((group) => (
+            <GroupSection
+              key={group.id}
+              id={group.id}
+              label={group.label}
+              sessions={sessions.filter((s) => (s.group ?? "focus") === group.id)}
+              collapsed={!!collapsed[group.id]}
+              activeSessionId={activeSessionId}
+              onToggle={() => toggleGroup(group.id)}
+              onSelectSession={onSelectSession}
+              onCloseSession={onCloseSession}
+              onRenameSession={onRenameSession}
+              draggedId={draggedId}
+              dropTarget={dropTarget}
+              onDragStart={handleDragStart}
+              onDragOver={handleDragOver}
+              onDrop={handleDrop}
+              onDragEnd={handleDragEnd}
+            />
+          ))}
+          {ungroupedSessions.length > 0 && (
+            <GroupSection
+              key="__ungrouped"
+              id="__ungrouped"
+              label="Ungrouped"
+              sessions={ungroupedSessions}
+              collapsed={!!collapsed["__ungrouped"]}
+              activeSessionId={activeSessionId}
+              onToggle={() => toggleGroup("__ungrouped")}
+              onSelectSession={onSelectSession}
+              onCloseSession={onCloseSession}
+              onRenameSession={onRenameSession}
+              draggedId={draggedId}
+              dropTarget={dropTarget}
+              onDragStart={handleDragStart}
+              onDragOver={handleDragOver}
+              onDrop={handleDrop}
+              onDragEnd={handleDragEnd}
+            />
+          )}
+        </div>
+
+        <div style={{ padding: "8px 12px", borderTop: "1px solid var(--border)" }}>
+          <button
+            className="titlebar-no-drag"
+            onClick={onToggleCheatSheet}
+            style={footerBtn}
+            onMouseEnter={(e) => (e.currentTarget.style.color = "var(--text)")}
+            onMouseLeave={(e) => (e.currentTarget.style.color = "var(--text-muted)")}
+          >
+            <span style={{ fontSize: 14 }}>?</span>
+            <span>Shortcuts</span>
+            <span
+              style={{
+                marginLeft: "auto",
+                fontSize: 10,
+                opacity: 0.6,
+                fontFamily: "var(--font-mono)",
+              }}
+            >
+              {MOD_KEY}+?
+            </span>
+          </button>
+          <button
+            className="titlebar-no-drag"
+            onClick={onManageHooks}
+            style={footerBtn}
+            onMouseEnter={(e) => (e.currentTarget.style.color = "var(--text)")}
+            onMouseLeave={(e) => (e.currentTarget.style.color = "var(--text-muted)")}
+          >
+            <Shield size={14} />
+            <span>Hooks & Rules</span>
+          </button>
+          <button
+            className="titlebar-no-drag"
+            onClick={onManageGroups}
+            style={footerBtn}
+            onMouseEnter={(e) => (e.currentTarget.style.color = "var(--text)")}
+            onMouseLeave={(e) => (e.currentTarget.style.color = "var(--text-muted)")}
+          >
+            <Settings size={14} />
+            <span>Settings</span>
+          </button>
+        </div>
+
+        <CheatSheet open={showCheatSheet} onClose={onToggleCheatSheet} />
+      </div>
+      <div
+        onMouseDown={onResizeStart}
+        onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "var(--accent)")}
+        onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "var(--border)")}
+        style={{
+          width: 4,
+          cursor: "col-resize",
+          backgroundColor: "var(--border)",
+          flexShrink: 0,
+          transition: "background-color 0.15s",
+        }}
+      />
     </div>
   );
 }

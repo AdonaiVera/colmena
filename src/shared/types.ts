@@ -151,6 +151,11 @@ export interface ClaudeSettingsData {
   customHooks: Record<string, ClaudeHookRule[]>;
 }
 
+export interface Note {
+  id: string;
+  text: string;
+}
+
 export interface IpcChannels {
   "pty:create": (opts: PtyCreateOptions) => void;
   "pty:write": (sessionId: string, data: string) => void;

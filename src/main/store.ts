@@ -1,12 +1,13 @@
 import Store from "electron-store";
 
-import type { PersistedTab, Group } from "../shared/types";
+import type { PersistedTab, Group, Note } from "../shared/types";
 import { DEFAULT_GROUPS } from "../shared/types";
 
 interface StoreSchema {
   tabs: PersistedTab[];
   soundEnabled: boolean;
   groups: Group[];
+  notes: Record<string, Note[]>;
 }
 
 const store = new Store<StoreSchema>({
@@ -15,6 +16,7 @@ const store = new Store<StoreSchema>({
     tabs: [],
     soundEnabled: true,
     groups: DEFAULT_GROUPS,
+    notes: {},
   },
 });
 
@@ -40,4 +42,19 @@ export function loadGroups(): Group[] {
 
 export function saveGroups(groups: Group[]): void {
   store.set("groups", groups);
+}
+
+export function loadNotes(): Record<string, Note[]> {
+  return store.get("notes", {});
+}
+
+export function saveSessionNotes(sessionId: string, notes: Note[]): void {
+  const all = store.get("notes", {});
+  store.set("notes", { ...all, [sessionId]: notes });
+}
+
+export function deleteSessionNotes(sessionId: string): void {
+  const all = store.get("notes", {});
+  const rest = Object.fromEntries(Object.entries(all).filter(([k]) => k !== sessionId));
+  store.set("notes", rest);
 }

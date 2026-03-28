@@ -6,8 +6,10 @@ interface TitleBarProps {
   splitOpen: boolean;
   diffPanelOpen: boolean;
   showDiffButton: boolean;
+  notesPanelOpen: boolean;
   onToggleSplit: () => void;
   onToggleDiff: () => void;
+  onToggleNotes: () => void;
 }
 
 const btnStyle = (on: boolean): React.CSSProperties => ({
@@ -26,8 +28,10 @@ export function TitleBar({
   splitOpen,
   diffPanelOpen,
   showDiffButton,
+  notesPanelOpen,
   onToggleSplit,
   onToggleDiff,
+  onToggleNotes,
 }: TitleBarProps) {
   return (
     <div
@@ -62,6 +66,15 @@ export function TitleBar({
       {showDiffButton && (
         <button className="titlebar-no-drag" onClick={onToggleDiff} style={btnStyle(diffPanelOpen)}>
           Diff
+        </button>
+      )}
+      {active && (
+        <button
+          className="titlebar-no-drag"
+          onClick={onToggleNotes}
+          style={btnStyle(notesPanelOpen)}
+        >
+          Notes
         </button>
       )}
     </div>

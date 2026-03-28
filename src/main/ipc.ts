@@ -8,6 +8,9 @@ import {
   setSoundEnabled,
   loadGroups,
   saveGroups,
+  loadNotes,
+  saveSessionNotes,
+  deleteSessionNotes,
 } from "./store";
 import { setupWorktree, getCurrentBranch, getGitInfo, listBranches } from "./git-manager";
 import { cleanupWorktree } from "./git-cleanup";
@@ -20,6 +23,7 @@ import type {
   Group,
   ClaudeSettingsData,
   HooksScope,
+  Note,
 } from "../shared/types";
 
 export function registerIpcHandlers(window: BrowserWindow): void {
@@ -87,6 +91,18 @@ export function registerIpcHandlers(window: BrowserWindow): void {
       saveClaudeSettings(data, scope, projectDir);
     },
   );
+
+  ipcMain.handle("notes:load", () => {
+    return loadNotes();
+  });
+
+  ipcMain.on("notes:save", (_event, sessionId: string, notes: Note[]) => {
+    saveSessionNotes(sessionId, notes);
+  });
+
+  ipcMain.on("notes:delete", (_event, sessionId: string) => {
+    deleteSessionNotes(sessionId);
+  });
 
   ipcMain.handle("dialog:openFolder", async () => {
     const result = await dialog.showOpenDialog(window, {
